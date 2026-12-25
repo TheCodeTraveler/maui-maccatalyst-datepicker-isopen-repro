@@ -5,7 +5,7 @@ datePicker.IsOpen = true; // no calendar appears
 // datePicker.IsOpen is true, and Opened is raised
 ```
 
-Issue: (link follows)
+Issue: https://github.com/dotnet/maui/issues/42462
 
 ## Run it
 
@@ -35,7 +35,7 @@ A click on the DatePicker opens its calendar. A click on the TimePicker opens no
 
 [`PopoverDatePicker.cs`](Platforms/MacCatalyst/PopoverDatePicker.cs) adds to the handler's mapper. For `IsOpen = true` it shows an inline `UIDatePicker` in a popover.
 
-Result: not run yet. The first run of the workflow will show it.
+Result: every check below passes in both idioms ([CI run](https://github.com/TheCodeTraveler/maui-maccatalyst-datepicker-isopen-repro/actions/runs/51865094545)).
 
 The automated run checks whether:
 
