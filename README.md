@@ -35,7 +35,7 @@ A click on the DatePicker opens its calendar. A click on the TimePicker opens no
 
 [`PopoverDatePicker.cs`](Platforms/MacCatalyst/PopoverDatePicker.cs) adds to the handler's mapper. For `IsOpen = true` it shows an inline `UIDatePicker` in a popover.
 
-Result: FIX_LEG_RESULT
+Result: not run yet. The first run of the workflow will show it.
 
 The automated run checks whether:
 
