@@ -1,0 +1,67 @@
+name: Repro
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repro-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+
+jobs:
+  maccatalyst:
+    name: 'Mac Catalyst, MacIdiom=${{ matrix.macIdiom }}'
+    runs-on: xcode-27
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        macIdiom: [false, true]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
+        with:
+          xcode-version: '27.2'
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Install the .NET MAUI Mac Catalyst workload
+        run: dotnet workload install maui-maccatalyst --version 11.0.100.1
+
+      - name: Versions
+        run: |
+          xcodebuild -version
+          dotnet --version
+          dotnet workload list
+
+      - name: Build
+        run: dotnet build Repro.csproj -c Release -p:MacIdiom=${{ matrix.macIdiom }} -o app
+
+      - name: Close the runner's permission dialog
+        run: osascript -e 'tell application "System Events" to click at {571, 338}' || true
+
+      - name: Run every case
+        run: bash ci/run.sh app/Repro.app results
+
+      - name: Check
+        shell: bash
+        run: bash ci/check.sh results ${{ matrix.macIdiom && 'Mac' || 'Pad' }} | tee results/results.txt
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: mac-idiom-${{ matrix.macIdiom }}
+          path: results
+          if-no-files-found: error
